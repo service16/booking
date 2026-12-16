@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Help centre | SkyVero</title>
+  <link rel="stylesheet" href="styles.css"><script src="config.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header class="site-header"><div class="container header-inner">
+  <a class="brand" href="index.html"><span class="brand-mark">S</span><span>SkyVero</span></a>
+  <nav class="site-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="request.html">Request a quote</a><a class="nav-cta" href="track.html">Track booking</a><a aria-current="page" href="help.html">Help centre</a><a href="contact.html">Contact</a></nav>
+</div></header>
+<main class="container page-wrap">
+  <div class="page-heading"><p class="eyebrow">SKYVERO SUPPORT</p><h1>Help centre</h1><p>Answers about quote requests, booking references and travel updates.</p></div>
+  <section class="panel page-panel faq-list">
+    <details><summary>Does a quote request confirm a flight?</summary><p>No. A request is not a reservation or ticket. Our team will confirm availability, price and the next steps with you.</p></details>
+    <details><summary>Where do I find my SkyVero reference?</summary><p>Your reference appears after your request is received. Keep it to track your request. It is not an airline booking code.</p></details>
+    <details><summary>Why can’t I see a live aircraft map?</summary><p>This site shows booking updates confirmed by our team. Live aircraft positions require a separate flight-data service.</p></details>
+    <details><summary>When is a booking marked as paid?</summary><p>Only after payment has actually been received and verified.</p></details>
+    <details><summary>How do I contact SkyVero?</summary><p>Use the contact details on our <a href="contact.html">Contact page</a>, or submit a <a href="request.html">request</a>.</p></details>
+  </section>
+</main>
+<footer class="site-footer"><div class="container footer-bottom"><a href="index.html">SkyVero home</a><a href="contact.html">Contact</a><span>© SkyVero</span></div></footer>
+</body>
+</html>
