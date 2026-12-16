@@ -1,0 +1,2 @@
+[functions.skyvero-api]
+verify_jwt = false
