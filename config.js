@@ -1,4 +1,4 @@
 window.SKYVERO = {
-  supabaseUrl: "https://YOUR-PROJECT.supabase.co",
-  anonKey: "YOUR_SUPABASE_ANON_KEY"
+  supabaseUrl: "https://wywnlzjofhklspvmweou.supabase.co",
+  anonKey: "sb_publishable_Ac7yqRandBUklMIE7p_tUQ_HrTz3MVi"
 };
