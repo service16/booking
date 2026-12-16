@@ -3,64 +3,159 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SkyVero | Flight requests and booking support</title>
+  <meta name="theme-color" content="#102a43">
+  <meta name="description" content="Personal flight booking support from SkyVero. Request a quote and manage your trip with our team.">
+  <title>SkyVero | Flight booking support</title>
   <link rel="stylesheet" href="styles.css">
   <script src="config.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="/">Sky<span>Vero</span></a>
-  <nav><a href="#request">Request a quote</a><a href="#track">Track booking</a><a href="admin.html">Admin</a></nav>
-</header>
-<main>
-  <section class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow">YOUR JOURNEY, MADE CLEAR</p>
-      <h1>Travel plans, with a personal touch.</h1>
-      <p>Request a flight quote and let our team help arrange your booking. Track confirmed bookings with your SkyVero reference.</p>
-      <a class="button light" href="#request">Request a quote</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="SkyVero home">
+        <span class="brand-mark">S</span><span>SkyVero</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#request">Request a quote</a>
+        <a href="#help">Help centre</a>
+        <a class="nav-cta" href="#track">Track booking</a>
+      </nav>
     </div>
-    <div class="hero-note"><span class="plane">✈</span><strong>Thoughtful travel support</strong><p>Our team confirms availability and booking details with you directly.</p></div>
-  </section>
+  </header>
 
-  <section class="section-grid">
-    <article class="card" id="request">
-      <p class="eyebrow">START PLANNING</p>
-      <h2>Request a quote</h2>
-      <p class="muted">Submitting a request does not book a flight. We’ll review your details and follow up.</p>
-      <form id="request-form">
-        <div class="two">
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <p class="eyebrow eyebrow-light">FLIGHT SUPPORT, MADE PERSONAL</p>
+          <h1>Make your next journey feel simpler.</h1>
+          <p class="hero-lede">Tell us where you’re going. Our team will help with your flight options, booking request and travel details.</p>
+          <div class="hero-actions">
+            <a class="button button-light" href="#request">Request a quote <span aria-hidden="true">→</span></a>
+            <a class="hero-text-link" href="#how-it-works">How it works</a>
+          </div>
+          <div class="hero-assurance">
+            <span class="assurance-dot"></span>
+            <span>Clear updates from request to confirmed booking</span>
+          </div>
+        </div>
+
+        <aside class="journey-card" aria-label="SkyVero travel support">
+          <div class="journey-card-top">
+            <span class="journey-icon" aria-hidden="true">✈</span>
+            <span class="journey-tag">YOUR TRIP, WITH SUPPORT</span>
+          </div>
+          <div class="journey-route">
+            <div><span class="route-label">PLAN</span><strong>With confidence</strong></div>
+            <span class="route-line" aria-hidden="true"></span>
+            <div><span class="route-label">TRAVEL</span><strong>With clarity</strong></div>
+          </div>
+          <p>Every request is reviewed by our team. We’ll confirm availability and booking details with you directly.</p>
+          <a href="#track" class="journey-link">Already have a reference? Track your booking <span aria-hidden="true">→</span></a>
+        </aside>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="Our service">
+      <div class="container trust-grid">
+        <div><span class="trust-icon">01</span><span><strong>Personal assistance</strong><small>Support from our team</small></span></div>
+        <div><span class="trust-icon">02</span><span><strong>Clear booking updates</strong><small>Know what happens next</small></span></div>
+        <div><span class="trust-icon">03</span><span><strong>One place to track</strong><small>Use your SkyVero reference</small></span></div>
+      </div>
+    </section>
+
+    <section class="container content-grid section-space">
+      <article class="panel" id="request">
+        <div class="section-heading">
+          <p class="eyebrow">LET’S PLAN YOUR TRIP</p>
+          <h2>Request a flight quote</h2>
+          <p>Share your travel details and we’ll follow up. Submitting a request does not book or ticket a flight.</p>
+        </div>
+        <form id="request-form" class="form-grid">
           <label>First name<input name="firstName" required maxlength="80" autocomplete="given-name"></label>
           <label>Last name<input name="lastName" required maxlength="80" autocomplete="family-name"></label>
-        </div>
-        <label>Email<input name="email" type="email" required maxlength="180" autocomplete="email"></label>
-        <label>Phone (optional)<input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
-        <div class="two">
-          <label>From<input name="origin" required maxlength="100" placeholder="City or airport"></label>
-          <label>To<input name="destination" required maxlength="100" placeholder="City or airport"></label>
-        </div>
-        <label>Departure date<input name="departureDate" type="date" required></label>
-        <label>Notes (optional)<textarea name="notes" rows="3" maxlength="1000"></textarea></label>
-        <button class="button" type="submit">Send request</button>
-        <p id="request-result" class="result" aria-live="polite"></p>
-      </form>
-    </article>
+          <label class="form-wide">Email address<input name="email" type="email" required maxlength="180" autocomplete="email"></label>
+          <label class="form-wide">Phone <span class="label-optional">optional</span><input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+          <label>Departure city or airport<input name="origin" required maxlength="100" placeholder="e.g. London"></label>
+          <label>Destination city or airport<input name="destination" required maxlength="100" placeholder="e.g. Paris"></label>
+          <label class="form-wide">Departure date<input name="departureDate" type="date" required></label>
+          <label class="form-wide">Anything else we should know? <span class="label-optional">optional</span><textarea name="notes" rows="3" maxlength="1000" placeholder="Preferred times, flexibility, or other requests"></textarea></label>
+          <button class="button button-primary form-wide" type="submit">Send quote request <span aria-hidden="true">→</span></button>
+          <p id="request-result" class="form-result form-wide" aria-live="polite"></p>
+        </form>
+      </article>
 
-    <article class="card track-card" id="track">
-      <p class="eyebrow">BOOKING SUPPORT</p>
-      <h2>Track a booking</h2>
-      <p class="muted">Use your SkyVero reference and the passenger’s last name.</p>
-      <form id="track-form">
-        <label>SkyVero reference<input name="reference" required placeholder="SV-…" autocomplete="off"></label>
-        <label>Passenger last name<input name="lastName" required autocomplete="family-name"></label>
-        <button class="button secondary" type="submit">Find booking</button>
-        <p id="track-result" class="result" aria-live="polite"></p>
-      </form>
-      <div class="notice">Statuses are updated by our team from booking information. This page does not display live aircraft positions.</div>
-    </article>
-  </section>
-</main>
-<footer>© <span id="year"></span> SkyVero · A booking is confirmed only after our team confirms it.</footer>
+      <div class="side-column">
+        <article class="panel tracking-panel" id="track">
+          <p class="eyebrow">BOOKING SUPPORT</p>
+          <h2>Track your booking</h2>
+          <p>Enter the SkyVero reference you received and the passenger’s last name.</p>
+          <form id="track-form" class="form-stack">
+            <label>SkyVero reference<input name="reference" required maxlength="30" placeholder="SV-…" autocomplete="off"></label>
+            <label>Passenger last name<input name="lastName" required maxlength="80" autocomplete="family-name"></label>
+            <button class="button button-dark" type="submit">Find booking <span aria-hidden="true">→</span></button>
+            <p id="track-result" class="form-result" aria-live="polite"></p>
+          </form>
+          <div class="privacy-note"><span aria-hidden="true">i</span><p>We only display limited booking details here. Flight status is updated from information confirmed by our team.</p></div>
+        </article>
+
+        <article class="contact-card">
+          <p class="eyebrow">HERE TO HELP</p>
+          <h3>Questions about your trip?</h3>
+          <p>Contact our team using the details below, or send a request and we’ll get back to you.</p>
+          <a id="support-email" class="contact-link" href="#request">Contact details to be added</a>
+          <a id="support-phone" class="contact-link" href="#request"></a>
+          <a class="contact-secondary" href="#request">Send a request <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="how-section section-space" id="how-it-works">
+      <div class="container">
+        <div class="section-heading centered">
+          <p class="eyebrow">A CLEARER WAY TO PLAN</p>
+          <h2>How SkyVero works</h2>
+          <p>Our team handles each request personally, keeping you informed along the way.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card"><span>01</span><h3>Tell us your plans</h3><p>Send your route and travel date using the request form.</p></article>
+          <article class="step-card"><span>02</span><h3>Review your options</h3><p>Our team checks availability and follows up with a quote.</p></article>
+          <article class="step-card"><span>03</span><h3>Track your booking</h3><p>Once booked, use your SkyVero reference to see updates.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="container help-section section-space" id="help">
+      <div class="help-intro">
+        <p class="eyebrow">HELP CENTRE</p>
+        <h2>Good to know</h2>
+        <p>Answers to common questions about requests and booking updates.</p>
+        <a class="text-link" href="#request">Still need help? Contact our team <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="faq-list">
+        <details><summary>Does a quote request confirm a flight?</summary><p>No. A request is not a reservation or ticket. Our team will confirm availability, price and the next steps with you.</p></details>
+        <details><summary>Where do I find my SkyVero reference?</summary><p>It is shown after your request is received. Keep it for tracking. It is a SkyVero reference, not an airline booking code.</p></details>
+        <details><summary>Why can’t I see a live aircraft map?</summary><p>This site shows booking updates confirmed by our team. Live aircraft positions require a separate flight-data service.</p></details>
+        <details><summary>When is a booking marked as paid?</summary><p>Only after payment has actually been received and verified. A quote or booking request is not a payment confirmation.</p></details>
+      </div>
+    </section>
+
+    <section class="closing-band">
+      <div class="container closing-inner">
+        <div><p class="eyebrow eyebrow-light">READY WHEN YOU ARE</p><h2>Let’s get your trip moving.</h2></div>
+        <a class="button button-light" href="#request">Start a request <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div><a class="brand brand-footer" href="#top"><span class="brand-mark">S</span><span>SkyVero</span></a><p>Personal support for your flight plans.</p></div>
+      <div class="footer-links"><a href="#request">Request a quote</a><a href="#track">Track booking</a><a href="#help">Help centre</a></div>
+      <div class="footer-contact"><strong>Contact</strong><a id="footer-email" href="#request">Contact details to be added</a></div>
+    </div>
+    <div class="container footer-bottom"><span>© <span id="year"></span> SkyVero</span><span>A booking is confirmed only after our team confirms it.</span></div>
+  </footer>
 </body>
 </html>
