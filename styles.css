@@ -126,3 +126,23 @@ input:focus,textarea:focus{border-color:var(--blue);outline:3px solid #176b871c}
 [hidden]{display:none!important}
 @media(max-width:800px){.hero-layout{grid-template-columns:1fr;gap:34px}.journey-card{max-width:500px}.content-grid{grid-template-columns:1fr}.help-section{grid-template-columns:1fr;gap:22px}.footer-main{gap:25px}}
 @media(max-width:560px){.container{width:min(100% - 30px,1120px)}.site-header{height:auto;min-height:68px}.header-inner{padding:10px 0;gap:14px}.brand{font-size:20px}.brand-mark{width:29px;height:29px}.site-nav{gap:10px}.site-nav a{font-size:10px}.site-nav .nav-cta{padding:8px 9px}.hero{padding:56px 0}.hero-layout{gap:28px}h1{letter-spacing:-1.8px}.hero-lede{font-size:14px}.trust-grid{grid-template-columns:1fr;gap:12px}.section-space{padding-top:42px;padding-bottom:42px}.panel{padding:20px}.form-grid{grid-template-columns:1fr}.form-wide{grid-column:auto}.steps-grid{grid-template-columns:1fr}.closing-inner{align-items:flex-start;flex-direction:column}.footer-main{grid-template-columns:1fr 1fr}.footer-main>div:first-child{grid-column:1/-1}.footer-bottom{flex-direction:column}.admin-fields{grid-template-columns:1fr}.admin-toolbar{align-items:flex-start;flex-direction:column}}
+.page-wrap{max-width:900px;margin:0 auto;padding:52px 22px 72px}
+.page-heading{max-width:680px;margin-bottom:26px}
+.page-heading h1{font-size:clamp(34px,5vw,48px);line-height:1.1;letter-spacing:-1.6px;color:var(--navy);margin:0 0 12px}
+.page-heading>p:last-child{font-size:14px;color:var(--muted)}
+.page-panel{max-width:760px}
+.narrow-panel{max-width:560px}
+.service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.service-card{display:block;padding:22px;border:1px solid var(--line);border-radius:11px;background:white;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.service-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.service-number{font-size:10px;font-weight:850;letter-spacing:1px;color:var(--blue)}
+.service-card h3{margin:15px 0 6px;color:var(--navy);font-size:16px}
+.service-card p{min-height:44px;color:var(--muted);font-size:12px}
+.service-link{font-size:11px;color:var(--blue);font-weight:750}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.contact-grid h2{color:var(--navy);font-size:20px}
+.contact-grid p{color:var(--muted);font-size:13px}
+.contact-footnote{margin-top:22px;color:var(--muted);font-size:12px}
+.contact-footnote a{color:var(--blue);font-weight:700}
+.site-nav a[aria-current="page"]{color:var(--blue)}
+@media(max-width:700px){.service-grid,.contact-grid{grid-template-columns:1fr}.page-wrap{padding-top:36px}.site-nav{gap:9px;flex-wrap:wrap;justify-content:flex-end}.site-nav a{font-size:10px}}
