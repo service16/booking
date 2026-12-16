@@ -1,567 +1,66 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Booking.com | Global Flight & Private Jet Reservations</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- html2pdf Library for Instant PDF Downloads -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <!-- JsBarcode CDN for Aviation Barcodes -->
-    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        bk: {
-                            blue: '#003580',
-                            darkBlue: '#00224f',
-                            yellow: '#feba02',
-                            yellowHover: '#e0a500',
-                            light: '#f5f7fa'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        @media print {
-            body * { visibility: hidden; }
-            #receiptModal, #receiptModal * { visibility: visible; }
-            #receiptModal {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                margin: 0;
-                padding: 0;
-                background: white;
-            }
-            .no-print { display: none !important; }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkyVero | Flight requests and booking support</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
 </head>
-<body class="bg-bk-light text-slate-800 font-sans antialiased min-h-screen flex flex-col justify-between">
-
-    <!-- Header / Navigation -->
-    <header class="bg-bk-blue text-white shadow-md sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-            <div class="flex items-center space-x-2 cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
-                <span class="text-2xl font-black tracking-tight bg-white text-bk-blue px-2.5 py-1 rounded">Booking<span class="text-bk-yellow">.com</span></span>
-                <span class="text-xs uppercase tracking-widest text-blue-200 hidden sm:inline font-semibold">Flights & Charters</span>
-            </div>
-            <nav class="flex items-center space-x-6 text-sm font-medium">
-                <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="hover:text-blue-200 transition">Flights</a>
-                <a href="#" onclick="document.getElementById('cabinClass').value='Private Jet'; window.scrollTo({top: 0, behavior: 'smooth'})" class="hover:text-blue-200 transition">Private Jets</a>
-                <button onclick="openManageBookings()" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5">
-                    <span>Manage Bookings</span>
-                    <span id="bookingBadge" class="bg-bk-yellow text-slate-900 rounded-full px-1.5 py-0.2 text-[10px] font-black hidden">0</span>
-                </button>
-            </nav>
-        </div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="flex-grow">
-        <!-- Hero & Booking Form Section -->
-        <section class="bg-bk-blue text-white pb-16 pt-8 px-4 shadow-inner">
-            <div class="max-w-5xl mx-auto">
-                <h1 class="text-3xl md:text-4xl font-extrabold mb-2">Book flights, first class, & private jets worldwide</h1>
-                <p class="text-blue-200 mb-8 text-sm md:text-base">Instant e-ticket generation, flexible travel dates, and professional verifiable receipts.</p>
-
-                <!-- Direct Booking Box -->
-                <div class="bg-bk-yellow p-3 rounded-xl shadow-xl">
-                    <form id="bookingDirectForm" class="grid grid-cols-1 md:grid-cols-4 gap-2 bg-white p-4 rounded-lg">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">From (Departure Airport / City)</label>
-                            <input type="text" id="origin" placeholder="e.g., LAUNCESTON AIRPORT" required class="w-full bg-white text-slate-900 border border-slate-300 rounded p-2.5 text-sm focus:outline-none focus:border-bk-blue uppercase font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">To (Arrival Airport / City)</label>
-                            <input type="text" id="destination" placeholder="e.g., NGURAH RAI AIRPORT" required class="w-full bg-white text-slate-900 border border-slate-300 rounded p-2.5 text-sm focus:outline-none focus:border-bk-blue uppercase font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Travel Date (Any Date / Backdate)</label>
-                            <input type="date" id="flightDate" required class="w-full bg-white text-slate-900 border border-slate-300 rounded p-2.5 text-sm focus:outline-none focus:border-bk-blue font-medium">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Class / Cabin Type</label>
-                            <select id="cabinClass" class="w-full bg-white text-slate-900 border border-slate-300 rounded p-2.5 text-sm focus:outline-none focus:border-bk-blue font-medium">
-                                <option value="Economy">Economy Class</option>
-                                <option value="First Class">First Class</option>
-                                <option value="Private Jet">Private Jet Charter</option>
-                            </select>
-                        </div>
-                        <div class="md:col-span-4 mt-2 flex justify-end">
-                            <button type="submit" class="bg-bk-blue hover:bg-bk-darkBlue text-white font-bold px-8 py-3 rounded-lg text-sm transition shadow-md w-full md:w-auto">
-                                Proceed to Passenger Details & Book
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </section>
-
-        <!-- Information Banner Section -->
-        <section class="max-w-5xl mx-auto px-4 py-12">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                    <div class="text-bk-blue font-black text-xl mb-1">✈️ Global Network</div>
-                    <p class="text-xs text-slate-500">Book flights to any country, commercial economy, luxury first class, or private jet charters instantly.</p>
-                </div>
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                    <div class="text-bk-blue font-black text-xl mb-1">📅 Flexible Backdating</div>
-                    <p class="text-xs text-slate-500">Select any past or future date for your flight records and official e-ticket itineraries.</p>
-                </div>
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                    <div class="text-bk-blue font-black text-xl mb-1">🖨️ Instant E-Receipts</div>
-                    <p class="text-xs text-slate-500">Download professional PDF invoices and scannable boarding pass barcodes instantly.</p>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Professional Passenger Checkout Modal -->
-    <div id="checkoutModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6 relative">
-            <div class="flex justify-between items-center pb-3 border-b border-slate-200 mb-4">
-                <h3 class="text-lg font-extrabold text-bk-blue">Passenger & Billing Details</h3>
-                <button onclick="closeCheckout()" class="text-slate-400 hover:text-slate-600 text-xl font-bold px-2">&times;</button>
-            </div>
-            
-            <form id="checkoutForm" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Passenger Full Name (As on ID/Passport)</label>
-                    <input type="text" id="passengerName" placeholder="e.g. John Alexander Doe" required class="w-full bg-white text-slate-900 border border-slate-300 rounded p-2.5 text-sm focus:outline-none focus:border-bk-blue font-semibold">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Email Address (For E-Ticket delivery)</label>
-                    <input type="email" id="passengerEmail" placeholder="john.doe@example.com" required class="w-full bg-white text-slate-900 border border-slate-300 rounded p-2.5 text-sm focus:outline-none focus:border-bk-blue">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Passport / ID Number</label>
-                    <input type="text" id="passengerId" placeholder="AB1234567" required class="w-full bg-white text-slate-900 border border-slate-300 rounded p-2.5 text-sm focus:outline-none focus:border-bk-blue font-mono uppercase">
-                </div>
-                
-                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs space-y-1">
-                    <div class="flex justify-between"><span class="text-slate-500">Route:</span> <strong id="summaryRoute" class="text-slate-800">JFK ➔ LHR</strong></div>
-                    <div class="flex justify-between"><span class="text-slate-500">Class:</span> <strong id="summaryCabin" class="text-slate-800">Economy</strong></div>
-                    <div class="flex justify-between"><span class="text-slate-500">Travel Date:</span> <strong id="summaryDate" class="text-slate-800">2026-10-30</strong></div>
-                    <div class="flex justify-between border-t border-slate-200 pt-1 mt-1"><span class="text-slate-500">Total Due:</span> <strong id="summaryPrice" class="text-bk-blue font-extrabold text-sm">$450.00</strong></div>
-                </div>
-
-                <div class="flex justify-end space-x-3 pt-2">
-                    <button type="button" onclick="closeCheckout()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-4 py-2 rounded-lg text-sm transition">Cancel</button>
-                    <button type="submit" class="bg-bk-yellow hover:bg-bk-yellowHover text-slate-900 font-bold px-6 py-2 rounded-lg text-sm transition shadow">Complete Booking & Issue Ticket</button>
-                </div>
-            </form>
-        </div>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">Sky<span>Vero</span></a>
+  <nav><a href="#request">Request a quote</a><a href="#track">Track booking</a><a href="admin.html">Admin</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">YOUR JOURNEY, MADE CLEAR</p>
+      <h1>Travel plans, with a personal touch.</h1>
+      <p>Request a flight quote and let our team help arrange your booking. Track confirmed bookings with your SkyVero reference.</p>
+      <a class="button light" href="#request">Request a quote</a>
     </div>
+    <div class="hero-note"><span class="plane">✈</span><strong>Thoughtful travel support</strong><p>Our team confirms availability and booking details with you directly.</p></div>
+  </section>
 
-    <!-- Manage Bookings Modal -->
-    <div id="manageBookingsModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-xl shadow-2xl max-w-3xl w-full p-6 relative max-h-[85vh] flex flex-col">
-            <div class="flex justify-between items-center pb-4 border-b border-slate-200">
-                <div>
-                    <h3 class="text-xl font-extrabold text-bk-blue">My Booking History</h3>
-                    <p class="text-xs text-slate-500">View, manage, or reprint your saved e-tickets</p>
-                </div>
-                <button onclick="closeManageBookings()" class="text-slate-400 hover:text-slate-600 text-xl font-bold px-2">&times;</button>
-            </div>
-
-            <div id="manageBookingsContainer" class="flex-grow overflow-y-auto py-4 space-y-3">
-                <!-- Dynamically populated from LocalStorage -->
-            </div>
-
-            <div class="pt-4 border-t border-slate-200 flex justify-between items-center">
-                <button onclick="clearAllBookings()" class="text-xs text-red-600 hover:text-red-800 font-semibold">Clear All History</button>
-                <button onclick="closeManageBookings()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-5 py-2 rounded-lg text-sm transition">Close</button>
-            </div>
+  <section class="section-grid">
+    <article class="card" id="request">
+      <p class="eyebrow">START PLANNING</p>
+      <h2>Request a quote</h2>
+      <p class="muted">Submitting a request does not book a flight. We’ll review your details and follow up.</p>
+      <form id="request-form">
+        <div class="two">
+          <label>First name<input name="firstName" required maxlength="80" autocomplete="given-name"></label>
+          <label>Last name<input name="lastName" required maxlength="80" autocomplete="family-name"></label>
         </div>
-    </div>
-
-    <!-- Dual-Format Professional Receipt Modal -->
-    <div id="receiptModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 relative overflow-hidden max-h-[90vh] flex flex-col border border-slate-200">
-            
-            <!-- Modal Top Switcher Tabs (Standard Receipt vs Boarding Pass) -->
-            <div class="flex justify-between items-center pb-4 border-b border-slate-200 no-print">
-                <div class="flex space-x-2">
-                    <button onclick="switchReceiptView('invoice')" id="tabInvoice" class="bg-bk-blue text-white px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-sm">
-                        📋 Standard Receipt / Invoice
-                    </button>
-                    <button onclick="switchReceiptView('boardingPass')" id="tabBoardingPass" class="bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold transition">
-                        ✈️ Official Boarding Pass
-                    </button>
-                </div>
-                <button onclick="closeReceipt()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold px-2">&times;</button>
-            </div>
-
-            <!-- Receipt Content Container to be Downloaded/Printed -->
-            <div id="receiptContent" class="flex-grow overflow-y-auto py-4 space-y-4">
-                
-                <!-- VIEW 1: STANDARD INVOICE & BILLING RECEIPT -->
-                <div id="viewInvoice" class="space-y-4">
-                    <div class="flex justify-between items-start border-b border-slate-200 pb-4">
-                        <div>
-                            <span class="text-xl font-black tracking-tight bg-bk-blue text-white px-2.5 py-1 rounded">Booking<span class="text-bk-yellow">.com</span></span>
-                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mt-2">Official Financial Receipt & Tax Invoice</h4>
-                            <p class="text-xs font-mono font-bold text-slate-700 mt-0.5" id="invRef">Booking Ref: BK948201</p>
-                        </div>
-                        <div class="text-right">
-                            <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">PAID IN FULL</span>
-                            <p class="text-[10px] text-slate-400 mt-1 font-mono" id="invDate">Date: 2026-10-29</p>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
-                        <div>
-                            <span class="text-slate-400 block uppercase font-bold text-[9px]">Billed To / Passenger</span>
-                            <strong id="invPassenger" class="text-slate-900 text-sm">John Doe</strong>
-                            <p id="invEmail" class="text-slate-500 text-[11px]">john@example.com</p>
-                        </div>
-                        <div>
-                            <span class="text-slate-400 block uppercase font-bold text-[9px]">Passport / ID Reference</span>
-                            <strong id="invId" class="text-slate-900 text-sm font-mono">AB123456</strong>
-                        </div>
-                    </div>
-
-                    <div class="border border-slate-200 rounded-xl overflow-hidden text-xs">
-                        <div class="bg-slate-100 px-4 py-2 border-b border-slate-200 font-bold text-slate-600 uppercase flex justify-between">
-                            <span>Itinerary & Description</span>
-                            <span>Amount (USD)</span>
-                        </div>
-                        <div class="px-4 py-3 flex justify-between border-b border-slate-100 text-slate-700">
-                            <div>
-                                <strong class="block text-slate-900 text-sm" id="invRoute">JFK ➔ LHR</strong>
-                                <span class="text-slate-500" id="invCabinDesc">Economy Class Flight | Date: 2026-10-30</span>
-                            </div>
-                            <span id="invBasePrice" class="font-mono font-semibold">$380.00</span>
-                        </div>
-                        <div class="px-4 py-2.5 flex justify-between border-b border-slate-100 text-slate-600">
-                            <span>Airport Taxes, Security & Regulatory Fees</span>
-                            <span id="invTaxes" class="font-mono">$70.00</span>
-                        </div>
-                        <div class="px-4 py-3 bg-slate-50 flex justify-between items-center font-extrabold text-bk-blue text-sm">
-                            <span>Total Amount Paid</span>
-                            <span id="invTotal" class="font-mono text-base">$450.00</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- VIEW 2: OFFICIAL BOARDING PASS -->
-                <div id="viewBoardingPass" class="space-y-4 hidden">
-                    <div class="flex justify-between items-center border-b border-slate-200 pb-3">
-                        <div class="flex items-center space-x-2">
-                            <span class="text-lg font-black tracking-tight bg-bk-blue text-white px-2 py-0.5 rounded">Booking<span class="text-bk-yellow">.com</span></span>
-                            <span class="text-xs uppercase font-bold text-slate-400">Boarding Pass Itinerary</span>
-                        </div>
-                        <span class="text-xs font-mono font-bold text-slate-600" id="bpRef">Ref: BK948201</span>
-                    </div>
-
-                    <!-- Passenger & ID -->
-                    <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
-                        <div>
-                            <span class="text-slate-400 block uppercase font-bold text-[9px]">Passenger Name</span>
-                            <strong id="bpPassenger" class="text-slate-900 text-sm">John Doe</strong>
-                        </div>
-                        <div>
-                            <span class="text-slate-400 block uppercase font-bold text-[9px]">Passport / ID</span>
-                            <strong id="bpId" class="text-slate-900 text-sm font-mono">AB123456</strong>
-                        </div>
-                    </div>
-
-                    <!-- Flight Card -->
-                    <div class="bg-blue-900 text-white rounded-xl p-4 shadow-inner">
-                        <div class="flex justify-between items-center border-b border-blue-800 pb-2 mb-2 text-xs">
-                            <span id="bpCabin" class="bg-bk-yellow text-slate-900 font-extrabold px-2 py-0.5 rounded uppercase">Economy Class</span>
-                            <span id="bpFlightNo" class="font-mono text-blue-200">Flight BK-409</span>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2 items-center">
-                            <div>
-                                <span class="text-blue-300 text-[9px] uppercase font-bold tracking-widest block">Departing Airport / City</span>
-                                <h3 id="bpOrigin" class="text-base font-black tracking-wide leading-tight text-white uppercase">JFK</h3>
-                            </div>
-                            <div class="text-center md:border-x md:border-blue-800 px-2 py-1">
-                                <span class="text-[10px] text-blue-300 block font-mono font-bold">DIRECT FLIGHT</span>
-                                <span class="text-[10px] text-blue-200 block" id="bpDate">2026-10-30</span>
-                            </div>
-                            <div class="md:text-right">
-                                <span class="text-blue-300 text-[9px] uppercase font-bold tracking-widest block">Arriving Airport / City</span>
-                                <h3 id="bpDestination" class="text-base font-black tracking-wide leading-tight text-white uppercase">LHR</h3>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-3 gap-2 mt-3 pt-2 border-t border-blue-800 text-[11px] text-blue-200">
-                            <div><span class="block text-blue-400 uppercase text-[9px]">Boarding Time</span> <strong>08:15 AM</strong></div>
-                            <div><span class="block text-blue-400 uppercase text-[9px]">Gate</span> <strong class="font-mono">B4</strong></div>
-                            <div><span class="block text-blue-400 uppercase text-[9px]">Seat</span> <strong class="font-mono">14A</strong></div>
-                        </div>
-                    </div>
-
-                    <!-- Barcode -->
-                    <div class="border-t border-slate-200 pt-3 flex flex-col items-center justify-center">
-                        <svg id="barcode" class="w-full max-w-xs h-12"></svg>
-                        <span class="text-[9px] text-slate-400 tracking-widest uppercase mt-1">Official IATA Boarding Pass Verification Barcode</span>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Modal Action Buttons -->
-            <div class="flex justify-between items-center no-print pt-3 border-t border-slate-200 mt-2">
-                <span class="text-xs text-slate-400">Switch tabs above to view both document formats.</span>
-                <div class="space-x-2">
-                    <button onclick="downloadPDFReceipt()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg text-xs transition shadow-sm">
-                        Download PDF
-                    </button>
-                    <button onclick="closeReceipt()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-4 py-2 rounded-lg text-xs transition">
-                        Close
-                    </button>
-                </div>
-            </div>
+        <label>Email<input name="email" type="email" required maxlength="180" autocomplete="email"></label>
+        <label>Phone (optional)<input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+        <div class="two">
+          <label>From<input name="origin" required maxlength="100" placeholder="City or airport"></label>
+          <label>To<input name="destination" required maxlength="100" placeholder="City or airport"></label>
         </div>
-    </div>
+        <label>Departure date<input name="departureDate" type="date" required></label>
+        <label>Notes (optional)<textarea name="notes" rows="3" maxlength="1000"></textarea></label>
+        <button class="button" type="submit">Send request</button>
+        <p id="request-result" class="result" aria-live="polite"></p>
+      </form>
+    </article>
 
-    <!-- Footer -->
-    <footer class="bg-slate-900 text-slate-400 text-xs py-6 text-center mt-12">
-        <p>&copy; 2026 Booking.com B.V. All rights reserved. Secure Global Travel Services.</p>
-    </footer>
-
-    <!-- Application Logic Script -->
-    <script>
-        document.getElementById('flightDate').value = new Date().toISOString().split('T')[0];
-        updateBadge();
-
-        document.getElementById('bookingDirectForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const origin = document.getElementById('origin').value.trim().toUpperCase();
-            const destination = document.getElementById('destination').value.trim().toUpperCase();
-            const date = document.getElementById('flightDate').value;
-            const cabin = document.getElementById('cabinClass').value;
-
-            if (origin === destination) {
-                alert("Origin and destination airports cannot be the same.");
-                return;
-            }
-
-            let basePrice = cabin === 'Private Jet' ? 14500 : (cabin === 'First Class' ? 2800 : 420);
-            let flightNum = 'BK-' + Math.floor(100 + Math.random() * 900);
-
-            openCheckout(origin, destination, date, cabin, basePrice, flightNum);
-        });
-
-        function openCheckout(origin, destination, date, cabin, price, flightNum) {
-            const form = document.getElementById('checkoutForm');
-            form.dataset.origin = origin;
-            form.dataset.destination = destination;
-            form.dataset.date = date;
-            form.dataset.cabin = cabin;
-            form.dataset.price = price;
-            form.dataset.flightNum = flightNum;
-
-            document.getElementById('summaryRoute').innerText = `${origin} ➔ ${destination}`;
-            document.getElementById('summaryCabin').innerText = cabin;
-            document.getElementById('summaryDate').innerText = date;
-            document.getElementById('summaryPrice').innerText = `$${price.toLocaleString()}.00`;
-
-            document.getElementById('checkoutModal').classList.remove('hidden');
-            document.getElementById('checkoutModal').classList.add('flex');
-        }
-
-        function closeCheckout() {
-            document.getElementById('checkoutModal').classList.remove('flex');
-            document.getElementById('checkoutModal').classList.add('hidden');
-        }
-
-        document.getElementById('checkoutForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const form = document.getElementById('checkoutForm');
-            
-            const bookingData = {
-                ref: `BK${Math.floor(100000 + Math.random() * 900000)}`,
-                passenger: document.getElementById('passengerName').value.trim(),
-                email: document.getElementById('passengerEmail').value.trim(),
-                idNumber: document.getElementById('passengerId').value.toUpperCase().trim(),
-                cabin: form.dataset.cabin,
-                origin: form.dataset.origin,
-                destination: form.dataset.destination,
-                date: form.dataset.date,
-                price: parseFloat(form.dataset.price),
-                flightNum: form.dataset.flightNum,
-                bookedAt: new Date().toLocaleDateString()
-            };
-
-            saveBookingToStorage(bookingData);
-            closeCheckout();
-            renderReceiptModal(bookingData);
-            document.getElementById('checkoutForm').reset();
-        });
-
-        function switchReceiptView(viewType) {
-            const inv = document.getElementById('viewInvoice');
-            const bp = document.getElementById('viewBoardingPass');
-            const tabInv = document.getElementById('tabInvoice');
-            const tabBp = document.getElementById('tabBoardingPass');
-
-            if (viewType === 'invoice') {
-                inv.classList.remove('hidden');
-                bp.classList.add('hidden');
-                tabInv.className = "bg-bk-blue text-white px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-sm";
-                tabBp.className = "bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold transition";
-            } else {
-                bp.classList.remove('hidden');
-                inv.classList.add('hidden');
-                tabBp.className = "bg-bk-blue text-white px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-sm";
-                tabInv.className = "bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold transition";
-            }
-        }
-
-        function renderReceiptModal(b) {
-            // Populate Invoice View
-            document.getElementById('invRef').innerText = `Booking Ref: ${b.ref}`;
-            document.getElementById('invDate').innerText = `Date: ${new Date().toISOString().split('T')[0]}`;
-            document.getElementById('invPassenger').innerText = b.passenger;
-            document.getElementById('invEmail').innerText = b.email;
-            document.getElementById('invId').innerText = b.idNumber;
-            document.getElementById('invRoute').innerText = `${b.origin} ➔ ${b.destination}`;
-            document.getElementById('invCabinDesc').innerText = `${b.cabin} Class Flight | Travel Date: ${b.date}`;
-
-            let baseFare = Math.round(b.price * 0.82);
-            let taxes = b.price - baseFare;
-            document.getElementById('invBasePrice').innerText = `$${baseFare.toLocaleString()}.00`;
-            document.getElementById('invTaxes').innerText = `$${taxes.toLocaleString()}.00`;
-            document.getElementById('invTotal').innerText = `$${b.price.toLocaleString()}.00`;
-
-            // Populate Boarding Pass View
-            document.getElementById('bpRef').innerText = `Ref: ${b.ref}`;
-            document.getElementById('bpPassenger').innerText = b.passenger;
-            document.getElementById('bpId').innerText = b.idNumber;
-            document.getElementById('bpCabin').innerText = `${b.cabin} Class`;
-            document.getElementById('bpFlightNo').innerText = `Flight ${b.flightNum}`;
-            document.getElementById('bpOrigin').innerText = b.origin;
-            document.getElementById('bpDestination').innerText = b.destination;
-            document.getElementById('bpDate').innerText = b.date;
-
-            // Generate Barcode
-            JsBarcode("#barcode", b.ref, {
-                format: "CODE128",
-                lineColor: "#003580",
-                width: 2,
-                height: 40,
-                displayValue: true
-            });
-
-            // Default to invoice view on open
-            switchReceiptView('invoice');
-
-            document.getElementById('receiptModal').classList.remove('hidden');
-            document.getElementById('receiptModal').classList.add('flex');
-        }
-
-        function getStoredBookings() {
-            return JSON.parse(localStorage.getItem('sky_bookings') || '[]');
-        }
-
-        function saveBookingToStorage(booking) {
-            const bookings = getStoredBookings();
-            bookings.unshift(booking);
-            localStorage.setItem('sky_bookings', JSON.stringify(bookings));
-            updateBadge();
-        }
-
-        function updateBadge() {
-            const count = getStoredBookings().length;
-            const badge = document.getElementById('bookingBadge');
-            if (count > 0) {
-                badge.innerText = count;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
-        }
-
-        function openManageBookings() {
-            const bookings = getStoredBookings();
-            const container = document.getElementById('manageBookingsContainer');
-
-            if (bookings.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-12 text-slate-400 font-medium">
-                        No previous bookings found. Fill out the booking form above to issue your first ticket!
-                    </div>
-                `;
-            } else {
-                container.innerHTML = bookings.map((b, idx) => `
-                    <div class="border border-slate-200 rounded-lg p-4 flex justify-between items-center bg-slate-50 hover:bg-white transition">
-                        <div>
-                            <div class="flex items-center space-x-2">
-                                <span class="text-xs font-extrabold text-bk-blue">${b.ref}</span>
-                                <span class="bg-blue-100 text-bk-blue text-[10px] font-bold px-2 py-0.5 rounded">${b.cabin}</span>
-                            </div>
-                            <p class="font-bold text-slate-800 text-sm mt-1">${b.passenger} (${b.origin} ➔ ${b.destination})</p>
-                            <p class="text-xs text-slate-500">Travel Date: ${b.date} | Paid: $${b.price.toLocaleString()}</p>
-                        </div>
-                        <div class="flex items-center space-x-2">
-                            <button onclick='reprintTicket(${JSON.stringify(b)})' class="bg-bk-blue hover:bg-bk-darkBlue text-white text-xs font-bold px-3 py-1.5 rounded transition">
-                                View Ticket
-                            </button>
-                            <button onclick="deleteBooking(${idx})" class="text-slate-400 hover:text-red-600 font-bold px-2 text-lg">
-                                &times;
-                            </button>
-                        </div>
-                    </div>
-                `).join('');
-            }
-
-            document.getElementById('manageBookingsModal').classList.remove('hidden');
-            document.getElementById('manageBookingsModal').classList.add('flex');
-        }
-
-        function reprintTicket(booking) {
-            closeManageBookings();
-            renderReceiptModal(booking);
-        }
-
-        function deleteBooking(index) {
-            let bookings = getStoredBookings();
-            bookings.splice(index, 1);
-            localStorage.setItem('sky_bookings', JSON.stringify(bookings));
-            updateBadge();
-            openManageBookings();
-        }
-
-        function clearAllBookings() {
-            if (confirm("Are you sure you want to delete all saved booking records?")) {
-                localStorage.removeItem('sky_bookings');
-                updateBadge();
-                openManageBookings();
-            }
-        }
-
-        function closeManageBookings() {
-            document.getElementById('manageBookingsModal').classList.remove('flex');
-            document.getElementById('manageBookingsModal').classList.add('hidden');
-        }
-
-        function closeReceipt() {
-            document.getElementById('receiptModal').classList.remove('flex');
-            document.getElementById('receiptModal').classList.add('hidden');
-        }
-
-        function downloadPDFReceipt() {
-            const element = document.getElementById('receiptContent');
-            const opt = {
-                margin:       0.5,
-                filename:     'Booking_Flight_Receipt_Document.pdf',
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2 },
-                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
-            };
-            html2pdf().set(opt).from(element).save();
-        }
-    </script>
+    <article class="card track-card" id="track">
+      <p class="eyebrow">BOOKING SUPPORT</p>
+      <h2>Track a booking</h2>
+      <p class="muted">Use your SkyVero reference and the passenger’s last name.</p>
+      <form id="track-form">
+        <label>SkyVero reference<input name="reference" required placeholder="SV-…" autocomplete="off"></label>
+        <label>Passenger last name<input name="lastName" required autocomplete="family-name"></label>
+        <button class="button secondary" type="submit">Find booking</button>
+        <p id="track-result" class="result" aria-live="polite"></p>
+      </form>
+      <div class="notice">Statuses are updated by our team from booking information. This page does not display live aircraft positions.</div>
+    </article>
+  </section>
+</main>
+<footer>© <span id="year"></span> SkyVero · A booking is confirmed only after our team confirms it.</footer>
 </body>
 </html>
