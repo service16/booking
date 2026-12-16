@@ -2,15 +2,21 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const supabase = createClient(window.SKYVERO.supabaseUrl, window.SKYVERO.anonKey);
 const endpoint = `${window.SKYVERO.supabaseUrl}/functions/v1/skyvero-api`;
-const message = document.querySelector("#admin-message");
-const list = document.querySelector("#bookings");
 const loginForm = document.querySelector("#login-form");
-const logoutButton = document.querySelector("#logout");
+const dashboard = document.querySelector("#dashboard");
+const message = document.querySelector("#admin-message");
+const list = document.querySelector("#booking-list");
 
 const statuses = [
   "request_received", "quote_sent", "reservation_pending", "confirmed",
   "ticketed", "checked_in", "boarding", "in_flight", "landed", "delayed", "cancelled"
 ];
+const statusNames = {
+  request_received: "Request received", quote_sent: "Quote sent",
+  reservation_pending: "Reservation pending", confirmed: "Booking confirmed",
+  ticketed: "Ticketed", checked_in: "Checked in", boarding: "Boarding",
+  in_flight: "In flight", landed: "Landed", delayed: "Delayed", cancelled: "Cancelled"
+};
 
 async function api(action, values = {}) {
   const { data } = await supabase.auth.getSession();
@@ -28,51 +34,70 @@ async function api(action, values = {}) {
   return result;
 }
 
-function escapeHtml(value = "") {
-  return String(value).replace(/[&<>"']/g, ch => ({
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[ch]);
+  })[char]);
 }
 
 async function loadBookings() {
   const { bookings } = await api("admin-list");
+  if (!bookings.length) {
+    list.innerHTML = '<article class="admin-booking"><p>No quote requests yet.</p></article>';
+    return;
+  }
+
   list.innerHTML = bookings.map(b => `
-    <article class="booking-row">
-      <h3>${escapeHtml(b.tracking_reference)} · ${escapeHtml(b.passenger_first_name)} ${escapeHtml(b.passenger_last_name)}</h3>
-      <p>${escapeHtml(b.origin)} → ${escapeHtml(b.destination)} · ${escapeHtml(b.departure_date)}</p>
-      <p>${escapeHtml(b.email)}${b.phone ? ` · ${escapeHtml(b.phone)}` : ""}</p>
-      <p>Request notes: ${escapeHtml(b.notes || "None")}</p>
-      <form class="update-form" data-id="${escapeHtml(b.id)}">
+    <article class="admin-booking">
+      <h2>${safe(b.passenger_first_name)} ${safe(b.passenger_last_name)}
+        <span class="status-pill">${safe(statusNames[b.status] || b.status)}</span>
+      </h2>
+      <p class="booking-meta">${safe(b.tracking_reference)} · ${safe(b.origin)} → ${safe(b.destination)} · ${safe(b.departure_date)}</p>
+      <p class="booking-meta">${safe(b.email)}${b.phone ? ` · ${safe(b.phone)}` : ""}</p>
+      <p class="booking-meta">Customer notes: ${safe(b.notes || "None")}</p>
+      <form class="update-form" data-id="${safe(b.id)}">
         <div class="admin-fields">
-          <label>Status<select name="status">${statuses.map(s =>
-            `<option value="${s}" ${s === b.status ? "selected" : ""}>${s.replaceAll("_", " ")}</option>`
-          ).join("")}</select></label>
-          <label>Quote amount (USD)<input name="quoteAmount" type="number" min="0" step="0.01" value="${b.quote_amount ?? ""}"></label>
-          <label>Payment status<select name="paymentStatus">
-            ${["unpaid", "paid", "refunded"].map(s =>
+          <label>Booking status
+            <select name="status">${statuses.map(s =>
+              `<option value="${s}" ${s === b.status ? "selected" : ""}>${safe(statusNames[s])}</option>`
+            ).join("")}</select>
+          </label>
+          <label>Quote amount
+            <input name="quoteAmount" type="number" min="0" step="0.01" value="${safe(b.quote_amount ?? "")}">
+          </label>
+          <label>Payment status
+            <select name="paymentStatus">${["unpaid", "paid", "refunded"].map(s =>
               `<option value="${s}" ${s === b.payment_status ? "selected" : ""}>${s}</option>`
-            ).join("")}
-          </select></label>
-          <label>Verified payment reference<input name="paymentReference" value="${escapeHtml(b.payment_reference || "")}"></label>
-          <label>Actual supplier reference<input name="supplierReference" value="${escapeHtml(b.supplier_reference || "")}"></label>
-          <label>Actual ticket number<input name="ticketNumber" value="${escapeHtml(b.ticket_number || "")}"></label>
-          <label>Actual flight number<input name="flightNumber" value="${escapeHtml(b.flight_number || "")}"></label>
+            ).join("")}</select>
+          </label>
+          <label>Verified payment reference
+            <input name="paymentReference" value="${safe(b.payment_reference || "")}">
+          </label>
+          <label>Supplier booking reference
+            <input name="supplierReference" value="${safe(b.supplier_reference || "")}">
+          </label>
+          <label>Ticket number
+            <input name="ticketNumber" value="${safe(b.ticket_number || "")}">
+          </label>
+          <label>Flight number
+            <input name="flightNumber" value="${safe(b.flight_number || "")}">
+          </label>
+          <button class="button button-primary" type="submit">Save updates</button>
         </div>
-        <p><button class="button" type="submit">Save changes</button></p>
       </form>
     </article>
-  `).join("") || "<p>No requests yet.</p>";
+  `).join("");
 }
 
 loginForm.addEventListener("submit", async event => {
   event.preventDefault();
   message.textContent = "Signing in…";
   try {
-    const values = Object.fromEntries(new FormData(loginForm));
-    const { error } = await supabase.auth.signInWithPassword(values);
+    const { email, password } = Object.fromEntries(new FormData(loginForm));
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
     loginForm.hidden = true;
-    logoutButton.hidden = false;
+    dashboard.hidden = false;
     await loadBookings();
     message.textContent = "Signed in.";
   } catch (error) {
@@ -80,22 +105,32 @@ loginForm.addEventListener("submit", async event => {
   }
 });
 
-logoutButton.addEventListener("click", async () => {
+document.querySelector("#logout-button").addEventListener("click", async () => {
   await supabase.auth.signOut();
-  list.innerHTML = "";
+  dashboard.hidden = true;
   loginForm.hidden = false;
-  logoutButton.hidden = true;
+  list.replaceChildren();
   message.textContent = "Signed out.";
+});
+
+document.querySelector("#refresh-button").addEventListener("click", async () => {
+  try {
+    await loadBookings();
+    message.textContent = "Requests refreshed.";
+  } catch (error) {
+    message.textContent = error.message;
+  }
 });
 
 list.addEventListener("submit", async event => {
   if (!event.target.matches(".update-form")) return;
   event.preventDefault();
+  message.textContent = "Saving…";
   try {
     const values = Object.fromEntries(new FormData(event.target));
     await api("admin-update", { id: event.target.dataset.id, ...values });
-    message.textContent = "Booking updated.";
     await loadBookings();
+    message.textContent = "Booking updated.";
   } catch (error) {
     message.textContent = error.message;
   }
