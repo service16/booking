@@ -31,7 +31,6 @@ if (requestForm) {
     }
   });
 }
-
 const trackForm = document.querySelector("#track-form");
 if (trackForm) {
   trackForm.addEventListener("submit", async event => {
@@ -74,7 +73,6 @@ if (trackForm) {
     }
   });
 }
-
 const email = window.SKYVERO.supportEmail;
 if (email) {
   ["support-email", "footer-email"].forEach(id => {
