@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request a quote | SkyVero</title>
+  <link rel="stylesheet" href="styles.css"><script src="config.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header class="site-header"><div class="container header-inner">
+  <a class="brand" href="index.html"><span class="brand-mark">S</span><span>SkyVero</span></a>
+  <nav class="site-nav" aria-label="Main navigation"><a href="index.html">Home</a><a aria-current="page" href="request.html">Request a quote</a><a class="nav-cta" href="track.html">Track booking</a><a href="help.html">Help centre</a><a href="contact.html">Contact</a></nav>
+</div></header>
+<main class="container page-wrap">
+  <div class="page-heading"><p class="eyebrow">LET’S PLAN YOUR TRIP</p><h1>Request a flight quote</h1><p>Share your travel details and our team will follow up. This form does not book or ticket a flight.</p></div>
+  <section class="panel page-panel">
+    <form id="request-form" class="form-grid">
+      <label>First name<input name="firstName" required maxlength="80" autocomplete="given-name"></label>
+      <label>Last name<input name="lastName" required maxlength="80" autocomplete="family-name"></label>
+      <label class="form-wide">Email address<input name="email" type="email" required maxlength="180" autocomplete="email"></label>
+      <label class="form-wide">Phone <span class="label-optional">optional</span><input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+      <label>Departure city or airport<input name="origin" required maxlength="100"></label>
+      <label>Destination city or airport<input name="destination" required maxlength="100"></label>
+      <label class="form-wide">Departure date<input name="departureDate" type="date" required></label>
+      <label class="form-wide">Travel notes <span class="label-optional">optional</span><textarea name="notes" rows="4" maxlength="1000"></textarea></label>
+      <button class="button button-primary form-wide" type="submit">Send quote request →</button>
+      <p id="request-result" class="form-result form-wide" aria-live="polite"></p>
+    </form>
+  </section>
+</main>
+<footer class="site-footer"><div class="container footer-bottom"><a href="index.html">SkyVero home</a><a href="help.html">Help centre</a><span>© SkyVero</span></div></footer>
+</body>
+</html>
