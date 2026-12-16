@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track your booking | SkyVero</title>
+  <link rel="stylesheet" href="styles.css"><script src="config.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header class="site-header"><div class="container header-inner">
+  <a class="brand" href="index.html"><span class="brand-mark">S</span><span>SkyVero</span></a>
+  <nav class="site-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="request.html">Request a quote</a><a class="nav-cta" aria-current="page" href="track.html">Track booking</a><a href="help.html">Help centre</a><a href="contact.html">Contact</a></nav>
+</div></header>
+<main class="container page-wrap">
+  <div class="page-heading"><p class="eyebrow">BOOKING SUPPORT</p><h1>Track your booking</h1><p>Enter your SkyVero reference and the passenger’s last name.</p></div>
+  <section class="panel page-panel narrow-panel">
+    <form id="track-form" class="form-stack">
+      <label>SkyVero reference<input name="reference" required maxlength="30" placeholder="SV-…" autocomplete="off"></label>
+      <label>Passenger last name<input name="lastName" required maxlength="80" autocomplete="family-name"></label>
+      <button class="button button-dark" type="submit">Find booking →</button>
+      <p id="track-result" class="form-result" aria-live="polite"></p>
+    </form>
+    <p class="privacy-note">Statuses are updated by our team from booking information. This page does not display live aircraft positions.</p>
+  </section>
+</main>
+<footer class="site-footer"><div class="container footer-bottom"><a href="index.html">SkyVero home</a><a href="help.html">Help centre</a><span>© SkyVero</span></div></footer>
+</body>
+</html>
