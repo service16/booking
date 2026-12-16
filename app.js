@@ -2,7 +2,6 @@ const endpoint = `${window.SKYVERO.supabaseUrl}/functions/v1/skyvero-api`;
 const requestForm = document.querySelector("#request-form");
 const trackForm = document.querySelector("#track-form");
 document.querySelector("#year").textContent = new Date().getFullYear();
-
 async function callApi(payload) {
   const response = await fetch(endpoint, {
     method: "POST",
