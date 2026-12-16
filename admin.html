@@ -3,25 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SkyVero Admin</title>
+  <meta name="robots" content="noindex,nofollow">
+  <title>SkyVero | Booking administration</title>
   <link rel="stylesheet" href="styles.css">
   <script src="config.js"></script>
   <script type="module" src="admin.js"></script>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="index.html">Sky<span>Vero</span></a><nav><a href="index.html">Customer site</a></nav></header>
-<main class="admin-wrap">
-  <section class="card">
-    <p class="eyebrow">STAFF ACCESS</p><h2>Booking administration</h2>
-    <form id="login-form">
-      <label>Email<input name="email" type="email" required autocomplete="username"></label>
-      <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
-      <button class="button" type="submit">Sign in</button>
-    </form>
-    <button id="logout" class="button secondary" hidden>Sign out</button>
-    <p id="admin-message" class="result" aria-live="polite"></p>
-  </section>
-  <section id="bookings" class="admin-wrap" aria-live="polite"></section>
-</main>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark">S</span><span>SkyVero</span></a>
+      <nav class="site-nav" aria-label="Admin navigation"><a href="index.html">View public site</a></nav>
+    </div>
+  </header>
+
+  <main class="admin-wrap">
+    <section class="panel">
+      <div class="admin-heading">
+        <p class="eyebrow">STAFF ACCESS</p>
+        <h1>Booking administration</h1>
+        <p>Sign in to review quote requests and manage genuine reservations.</p>
+      </div>
+      <form id="login-form" class="form-grid">
+        <label>Email address<input name="email" type="email" required autocomplete="username"></label>
+        <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+        <button class="button button-primary form-wide" type="submit">Sign in</button>
+      </form>
+      <p id="admin-message" class="form-result" aria-live="polite"></p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="admin-toolbar">
+        <p>Only record payment as paid after funds are received and verified.</p>
+        <div>
+          <button id="refresh-button" class="button button-dark" type="button">Refresh requests</button>
+          <button id="logout-button" class="button button-primary" type="button">Sign out</button>
+        </div>
+      </div>
+      <div id="booking-list" aria-live="polite"></div>
+    </section>
+  </main>
 </body>
 </html>
